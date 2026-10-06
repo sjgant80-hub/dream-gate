@@ -6,7 +6,7 @@ The gate on how a memory **grows**. An AI whose neural weights are frozen can st
 memory accretes and, overnight, a dreamer reorganises it into better-connected knowledge: more
 recall, no retraining. dream-gate makes that growth **safe**.
 
-_The dreaming-brain design — memory that consolidates on a dream-cycle and wakes smarter — is Gary Floyd's (Nexus)._
+_The dreaming-brain design — tiered memory that consolidates on a dream-cycle and wakes smarter — is the design of **Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC**, from his Nexus system._
 
 A night's consolidation is **ADOPTED** only if:
 
