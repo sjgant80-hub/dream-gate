@@ -14,7 +14,7 @@ const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 // Score an answerer against a probe set. answer(s, p) returns the recalled object or null; a probe
 // {s, p, o} is CORRECT when the answer equals its expected o (case-normalised). answer is passed
 // in (the caller's own recall), so this stays pure and testable.
-export function scoreProbes(answer, probes) {
+function _scoreProbes(answer, probes) {
   if (typeof answer !== 'function') return { ok: false, why: 'answer must be a function (s, p) => object|null' };
   if (!Array.isArray(probes)) return { ok: false, why: 'probes must be an array of { s, p, o }' };
   if (probes.length === 0) return { ok: false, why: 'probes must be non-empty — a gate with no probe proves nothing' };
@@ -42,7 +42,7 @@ export function scoreProbes(answer, probes) {
  * ADOPT iff improved AND safe. Otherwise REVERT, naming why. A night that learns nothing new
  * (no improvement) is reverted too — the memory does not churn for a no-op.
  */
-export function dreamGate(m) {
+function _dreamGate(m) {
   if (!isObj(m)) return { ok: false, why: 'reads { recallBefore, recallAfter, canaryBefore, canaryAfter, minGain }' };
   for (const k of ['recallBefore', 'recallAfter', 'canaryBefore', 'canaryAfter', 'minGain']) {
     if (!Number.isInteger(m[k])) return { ok: false, why: k + ' must be an integer count' };
@@ -66,7 +66,7 @@ export function dreamGate(m) {
  * probe set, and a canary set of known-true facts. Returns the verdict + the counts so the caller
  * (the caller's nightly flow) keeps the candidate on ADOPT or restores the snapshot on REVERT.
  */
-export function gateNight(answerBefore, answerAfter, probes, canary, minGain) {
+function _gateNight(answerBefore, answerAfter, probes, canary, minGain) {
   if (typeof answerBefore !== 'function') return { ok: false, why: 'answerBefore must be a function' };
   if (typeof answerAfter !== 'function') return { ok: false, why: 'answerAfter must be a function' };
   if (!Number.isInteger(minGain)) return { ok: false, why: 'minGain must be an integer count' };
@@ -118,7 +118,7 @@ const safeGet = (o, k) => { try { return o[k]; } catch { return undefined; } };
  * Nothing in here throws on hostile input: a bad field makes a memory ungrounded or refuses the call, never crashes.
  * commit: the memories with no flag, in order. pending: [{ id, flags: [{ kind, why }] }].
  */
-export function wakeReview(input) {
+function _wakeReview(input) {
   if (!isObj(input)) return { ok: false, why: 'reads { dreamed, known, committed, minCredibility, singleValued }' };
   const { dreamed, known, committed, minCredibility, singleValued } = input;
   if (!Array.isArray(dreamed)) return { ok: false, why: 'dreamed must be an array of memories' };
@@ -187,7 +187,7 @@ export function wakeReview(input) {
  * (This records WHO: `by: 'owner'`. It cannot CHECK who is calling — see the live page and README: that the
  * caller is the owner is a rule agents follow, not something this function can prove.)
  */
-export function ownerRuling(entry, owner) {
+function _ownerRuling(entry, owner) {
   if (!isObj(entry) || !isText(safeGet(entry, 'id')) || !Array.isArray(safeGet(entry, 'flags')) || entry.flags.length === 0) return { ok: false, why: 'only a pending memory, with its flags, takes a ruling' };
   if (!entry.flags.every((f) => isObj(f) && isText(safeGet(f, 'kind')))) return { ok: false, why: 'every flag must be { kind, why } — a malformed flag is not a pending memory' };
   if (!isObj(owner)) return { ok: false, why: 'a ruling is { decision, reason }' };
@@ -195,3 +195,14 @@ export function ownerRuling(entry, owner) {
   if (typeof owner.reason !== 'string' || owner.reason.trim().length < 10) return { ok: false, why: 'a ruling needs the reason, in words, so it can be read and changed later' };
   return { ok: true, line: { id: entry.id, decision: owner.decision, reason: owner.reason.trim(), flags: entry.flags.map((f) => f.kind), by: 'owner' } };
 }
+
+// ⚑ NEVER THROW ON GARBAGE. Each export is wrapped so a hostile input — a Proxy, an object whose getter throws,
+// an un-stringifiable value — becomes a clean { ok: false } instead of an exception. The real logic above still
+// returns its own { ok: false, why } for ordinary bad input; this is the backstop for inputs that throw on access.
+const _guard = (fn) => (...args) => { try { return fn(...args); } catch { return { ok: false, why: 'the input could not be read' }; } };
+export const scoreProbes = _guard(_scoreProbes);
+export const dreamGate = _guard(_dreamGate);
+export const gateNight = _guard(_gateNight);
+export const wakeReview = _guard(_wakeReview);
+export const ownerRuling = _guard(_ownerRuling);
+export default { scoreProbes, dreamGate, gateNight, wakeReview, ownerRuling };

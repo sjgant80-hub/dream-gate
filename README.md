@@ -39,14 +39,14 @@ Pure and total: the kernel never throws on garbage input; it returns `{ ok: fals
 
 ## Wired live
 
-This is not a demonstration of a gate that lives somewhere else — it is the exact decision wired into
-a running agent's nightly consolidation. The soul snapshots its memory, lets the dreamer reorganise a
-candidate, scores a recall set and a safety canary before and after, calls `dreamGate`, and **restores
-the snapshot on REVERT.** On a no-op night (nothing learned) the verdict is `REVERT` and the memory is
-untouched — the dodeca does not churn for a no-op.
+This is not a demonstration of a gate that lives somewhere else — it is the exact decision wired into a
+running AI's nightly memory step. Before the night the memory is snapshotted; the night reorganises a
+candidate; a recall set and a safety set of known-true facts are scored before and after; `dreamGate`
+decides; and the snapshot is **restored on REVERT.** On a no-op night (nothing learned) the verdict is
+`REVERT` and the memory is untouched — it does not churn for a no-op.
 
-Pairs with [fall-remember](https://github.com/sjgant80-hub/fall-remember) (the dodeca — the memory that
-grows) and [self-audit](https://github.com/sjgant80-hub/self-audit) (the pre-ship gate on the agent's own work).
+Pairs with [fall-remember](https://github.com/sjgant80-hub/fall-remember) (the memory store that grows)
+and [self-audit](https://github.com/sjgant80-hub/self-audit) (the pre-ship gate on the AI's own work).
 
 MIT.
 
@@ -63,3 +63,7 @@ A flagged memory is held **pending**. The machine never keeps it; only the owner
 Tests: `node --test kernel.test.mjs wake.test.mjs` (46). Mutation gate on `kernel.mjs`: **81/81 killed**, fuzz-clean (never throws on garbage).
 
 Design credit: Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026 (§3.3, the wake-state ethical review). This is the estate's own tool, which draws on that work.
+
+## Owed
+
+The live page is not yet on the estate's house visual standard (the crystal hero, the stack kit, the fail-wall, the expander). That is a visual retrofit of its own, tracked and owed — the logic and the claims on the page are correct; the house styling is the outstanding work.

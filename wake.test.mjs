@@ -183,3 +183,22 @@ test('ownerRuling: only the owner releases a pending memory, with a reason', () 
   assert.match(ownerRuling({ id: 'a', flags: ['truth'] }, good).why, /every flag must be/);     // a bare string is not a flag
   assert.equal(ownerRuling({ id: 'a', flags: [{ kind: 'truth', why: 'x' }, { kind: 'openness' }] }, good).line.flags.join(','), 'truth,openness');
 });
+
+import { scoreProbes, dreamGate, gateNight } from './kernel.mjs';
+test('every export never throws on hostile input — a Proxy, a throwing getter, an un-stringifiable value', () => {
+  const boom = () => { throw new Error('boom'); };
+  const toxic = (k) => Object.defineProperty({}, k, { get: boom, enumerable: true });
+  const prox = new Proxy({}, { get: boom, has: boom, ownKeys: boom, getOwnPropertyDescriptor: boom });
+  const hostile = [prox, toxic('id'), toxic('s'), toxic('dreamed'), toxic('kind'), toxic('decision'), toxic('credibility'), toxic('from'), Object.create(null), Symbol('s'), 1n];
+  const callOk = (label, fn) => { let r; try { r = fn(); } catch (e) { assert.fail(label + ' THREW: ' + e.message); } assert.equal(typeof r === 'object' && r !== null && typeof r.ok === 'boolean', true, label + ' gave no { ok }'); };
+  for (const h of hostile) {
+    callOk('wakeReview', () => wakeReview(h));
+    callOk('wakeReview dreamed:[h]', () => wakeReview({ dreamed: [h], known: [], committed: [], minCredibility: 0.5 }));
+    callOk('wakeReview known:[h]', () => wakeReview({ dreamed: [], known: [h], committed: [], minCredibility: 0.5 }));
+    callOk('ownerRuling(h,..)', () => ownerRuling(h, { decision: 'commit', reason: 'a long enough reason' }));
+    callOk('ownerRuling(ok,h)', () => ownerRuling({ id: 'a', flags: [{ kind: 'truth' }] }, h));
+    callOk('scoreProbes', () => scoreProbes(h, [h]));
+    callOk('dreamGate', () => dreamGate(h));
+    callOk('gateNight', () => gateNight(h, h, [h], [h], 1));
+  }
+});

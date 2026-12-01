@@ -14,6 +14,10 @@ jobs:
         run: |
           node tools/witness.mjs mutate kernel.mjs --timeout 30000 --cap 200 --test node --test kernel.test.mjs wake.test.mjs | tee gate.out || true
           node -e "const b=require('fs').readFileSync('gate.out','utf8');const j=JSON.parse(b.slice(b.indexOf('{'),b.lastIndexOf('}')+1));if(j.clean!==true){console.error('GATE NOT CLEAN');process.exit(1)}console.log('CLEAN '+j.killed+'/'+j.total)"
+      - name: fuzz — the review functions never throw on garbage
+        run: |
+          for fn in scoreProbes dreamGate gateNight wakeReview ownerRuling; do node tools/witness.mjs fuzz kernel.mjs $fn; done
+
       - name: page fixpoint — the live logic IS the gated kernel
         run: |
           node make-page.mjs

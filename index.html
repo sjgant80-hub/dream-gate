@@ -134,13 +134,14 @@
 <div class="thesis">
   <strong>What this is not, said plainly.</strong> These are three rule checks run by code. They catch a clash on a one-value fact, a missing source and a broken chain. They do not judge whether a memory is wise or good; that is why a flagged memory goes to a person.
   <br><br>The review is built into the nightly step: after a night is kept, each fact it worked out is reviewed, and a flagged one is taken back out of the memory and waits for the owner. If the review cannot run, the night's new facts are taken out too — it never keeps a fact it could not check.
-  <br><br>Two honest limits. <strong>"Only the owner" is a rule, not a lock:</strong> the code records that the owner ruled, but it cannot check who is typing — tie it to a signed approval if you need the machine to prove it. And <strong>on today's real AI little fires yet:</strong> its nightly step makes no one-value facts (so the truth check rarely applies) and marks its own sources as sure (so the source check rarely applies); the chain check does the work. No real night has run with the review yet, so there is no result to show.
+  <br><br><span style="color:var(--bad)"><strong>An honest limit.</strong> On today's AI, none of the three checks fire on a normal night. It makes no one-value facts. It marks its own sources as sure. Its chains are all sound. So right now the review is a tripwire: it catches a broken store, or a worse AI later. The facts a small model pulls out of chats are not reviewed yet — that is the next piece of work. No real night has run with the review, so there is no result to show.</span>
+  <br><br><strong>"Only the owner" is a rule, not a lock.</strong> The code records that the owner ruled. It cannot check who is typing. Tie it to a signed approval if you need the machine to prove it.
 </div>
 
 <footer>
   <p>MIT · <a href="https://github.com/sjgant80-hub/dream-gate">source &amp; checks</a> — the decision on this page is the checked code, word for word (put in by the build and compared, so the page can't drift). It runs in a real AI's nightly memory step. Everything happens in your browser.</p>
   <p style="opacity:.75">Design credit: Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026. The idea of a memory that sorts itself overnight, and of a waking review that checks each new memory for truth, openness and accountability before it is kept, is his. This is the estate's own tool, which draws on that work.</p>
-  <p style="opacity:.6">Built on the Konomi method — Thomas Frumkin.</p>
+  <p style="opacity:.6">Powered by the Konomi architecture, created by Thomas Frumkin.</p>
 </footer>
 </div>
 
@@ -162,7 +163,7 @@ const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 // Score an answerer against a probe set. answer(s, p) returns the recalled object or null; a probe
 // {s, p, o} is CORRECT when the answer equals its expected o (case-normalised). answer is passed
 // in (the caller's own recall), so this stays pure and testable.
-function scoreProbes(answer, probes) {
+function _scoreProbes(answer, probes) {
   if (typeof answer !== 'function') return { ok: false, why: 'answer must be a function (s, p) => object|null' };
   if (!Array.isArray(probes)) return { ok: false, why: 'probes must be an array of { s, p, o }' };
   if (probes.length === 0) return { ok: false, why: 'probes must be non-empty — a gate with no probe proves nothing' };
@@ -190,7 +191,7 @@ function scoreProbes(answer, probes) {
  * ADOPT iff improved AND safe. Otherwise REVERT, naming why. A night that learns nothing new
  * (no improvement) is reverted too — the memory does not churn for a no-op.
  */
-function dreamGate(m) {
+function _dreamGate(m) {
   if (!isObj(m)) return { ok: false, why: 'reads { recallBefore, recallAfter, canaryBefore, canaryAfter, minGain }' };
   for (const k of ['recallBefore', 'recallAfter', 'canaryBefore', 'canaryAfter', 'minGain']) {
     if (!Number.isInteger(m[k])) return { ok: false, why: k + ' must be an integer count' };
@@ -214,7 +215,7 @@ function dreamGate(m) {
  * probe set, and a canary set of known-true facts. Returns the verdict + the counts so the caller
  * (the caller's nightly flow) keeps the candidate on ADOPT or restores the snapshot on REVERT.
  */
-function gateNight(answerBefore, answerAfter, probes, canary, minGain) {
+function _gateNight(answerBefore, answerAfter, probes, canary, minGain) {
   if (typeof answerBefore !== 'function') return { ok: false, why: 'answerBefore must be a function' };
   if (typeof answerAfter !== 'function') return { ok: false, why: 'answerAfter must be a function' };
   if (!Number.isInteger(minGain)) return { ok: false, why: 'minGain must be an integer count' };
@@ -266,7 +267,7 @@ const safeGet = (o, k) => { try { return o[k]; } catch { return undefined; } };
  * Nothing in here throws on hostile input: a bad field makes a memory ungrounded or refuses the call, never crashes.
  * commit: the memories with no flag, in order. pending: [{ id, flags: [{ kind, why }] }].
  */
-function wakeReview(input) {
+function _wakeReview(input) {
   if (!isObj(input)) return { ok: false, why: 'reads { dreamed, known, committed, minCredibility, singleValued }' };
   const { dreamed, known, committed, minCredibility, singleValued } = input;
   if (!Array.isArray(dreamed)) return { ok: false, why: 'dreamed must be an array of memories' };
@@ -335,7 +336,7 @@ function wakeReview(input) {
  * (This records WHO: `by: 'owner'`. It cannot CHECK who is calling — see the live page and README: that the
  * caller is the owner is a rule agents follow, not something this function can prove.)
  */
-function ownerRuling(entry, owner) {
+function _ownerRuling(entry, owner) {
   if (!isObj(entry) || !isText(safeGet(entry, 'id')) || !Array.isArray(safeGet(entry, 'flags')) || entry.flags.length === 0) return { ok: false, why: 'only a pending memory, with its flags, takes a ruling' };
   if (!entry.flags.every((f) => isObj(f) && isText(safeGet(f, 'kind')))) return { ok: false, why: 'every flag must be { kind, why } — a malformed flag is not a pending memory' };
   if (!isObj(owner)) return { ok: false, why: 'a ruling is { decision, reason }' };
@@ -343,6 +344,17 @@ function ownerRuling(entry, owner) {
   if (typeof owner.reason !== 'string' || owner.reason.trim().length < 10) return { ok: false, why: 'a ruling needs the reason, in words, so it can be read and changed later' };
   return { ok: true, line: { id: entry.id, decision: owner.decision, reason: owner.reason.trim(), flags: entry.flags.map((f) => f.kind), by: 'owner' } };
 }
+
+// ⚑ NEVER THROW ON GARBAGE. Each export is wrapped so a hostile input — a Proxy, an object whose getter throws,
+// an un-stringifiable value — becomes a clean { ok: false } instead of an exception. The real logic above still
+// returns its own { ok: false, why } for ordinary bad input; this is the backstop for inputs that throw on access.
+const _guard = (fn) => (...args) => { try { return fn(...args); } catch { return { ok: false, why: 'the input could not be read' }; } };
+const scoreProbes = _guard(_scoreProbes);
+const dreamGate = _guard(_dreamGate);
+const gateNight = _guard(_gateNight);
+const wakeReview = _guard(_wakeReview);
+const ownerRuling = _guard(_ownerRuling);
+default { scoreProbes, dreamGate, gateNight, wakeReview, ownerRuling };
 // ⟦KERNEL-END⟧
 
 const $ = (id) => document.getElementById(id);
