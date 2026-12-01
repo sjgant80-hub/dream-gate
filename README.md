@@ -32,9 +32,10 @@ Pure and total: the kernel never throws on garbage input; it returns `{ ok: fals
 
 ## Proof of play
 
-- **Mutation-gated CLEAN 24/24** — `node tools/witness.mjs mutate kernel.mjs --timeout 30000 --cap 200 --test node --test kernel.test.mjs`
+- **Mutation-gated CLEAN 81/81** — `node tools/witness.mjs mutate kernel.mjs --cap 400 --test node --test kernel.test.mjs wake.test.mjs`. Fuzz-clean: `wakeReview` and `ownerRuling` never throw on garbage.
 - **The live page IS the gated kernel** — `make-page.mjs` injects `kernel.mjs` verbatim between markers in `index.html`; CI regenerates and `git diff --exit-code`s, so the page can never drift from the code the gate proved.
-- Run the tests: `node --test kernel.test.mjs`
+- Run the tests: `node --test kernel.test.mjs wake.test.mjs` (46).
+- **"Only the owner" is a rule, not a lock.** `ownerRuling` records `by: "owner"` for whoever calls it; it cannot check who is calling. Tie a ruling to a signed approval if you need the machine to prove the owner ruled. A ruling is kept with its reason and can be revisited by ruling again (the latest stands).
 
 ## Wired live
 
@@ -53,12 +54,12 @@ MIT.
 
 `dreamGate` keeps or reverts a whole night. `wakeReview` checks **each memory the night made** before it is kept:
 
-- **Truth**: it must not contradict a fact already held as known.
-- **Openness**: it must name at least one source at or above the credibility floor.
-- **Accountability**: if it was derived, every parent must trace back to committed knowledge. A ring of memories that rest only on each other never passes.
+- **Truth** (single-valued links only): for a link that holds one value per subject (passed in `singleValued`), the new value must not clash with a value already known, unless the new value is itself known. A many-valued link like `isa` (a robin is a bird and an animal) is never a clash. With no `singleValued` declared, the truth check makes no assumption and does not fire.
+- **Openness**: it must name at least one source — *by name* — at or above the credibility floor. A score with no name is not a source.
+- **Accountability**: if it was derived, every parent must be a real id (in words) that traces back to committed knowledge. A parent that is `undefined`, a number, or any non-id is never grounded; a ring of memories that rest only on each other never passes.
 
-A flagged memory is held **pending**. The machine never keeps it; only the owner releases or rejects it, with a reason (`ownerRuling`). These are plain rule checks, not a judgment of whether a memory is wise. Wired into the nightly run on 1 Dec 2026; no real night has run with it yet.
+A flagged memory is held **pending**. The machine never keeps it; only the owner releases or rejects it, with a reason (`ownerRuling`). The review is wired into the nightly step, and it **fails closed**: if it cannot run (the queue is unreadable, the input is refused, or anything throws), the night's new facts are taken back out rather than kept unreviewed. No real night has run with it yet.
 
-Tests: `node --test kernel.test.mjs wake.test.mjs` (21). Mutation gate on `kernel.mjs`: 70/70 killed.
+Tests: `node --test kernel.test.mjs wake.test.mjs` (46). Mutation gate on `kernel.mjs`: **81/81 killed**, fuzz-clean (never throws on garbage).
 
-Design credit: Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026 (§3.3, the wake-state ethical review). This is our own small rule-checked version of that design.
+Design credit: Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026 (§3.3, the wake-state ethical review). This is the estate's own tool, which draws on that work.
