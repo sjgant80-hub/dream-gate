@@ -5,14 +5,19 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const kernel = readFileSync(new URL('./kernel.mjs', import.meta.url), 'utf8')
-  .replace(/^import .*$/gm, '')                   // the page provides createHash etc. itself
-  .replace(/^export default[\s\S]*?;\s*$/m, '')   // a default export would become a bare `default {…}` — a syntax error
-  .replace(/^export /gm, '')                      // the page uses the functions in-scope, not as ES exports
+  .replace(/^import .*$/gm, '')                       // the page provides createHash etc. itself
+  .replace(/^export default[\s\S]*?;\s*$/m, '')       // a default export would become a bare `default {…}` — a syntax error
+  .replace(/^export\s*\{[^}]*\}\s*(from[^;]*)?;?\s*$/gm, '')  // a re-export `export { x as y };` would become `{ x as y };` — also a syntax error
+  .replace(/^export /gm, '')                          // a plain `export function`/`export const` → drop the keyword, keep the declaration
   .replace(/\r\n/g, '\n')
   .trimEnd();
 
-// the injected script must be valid on its own — a syntax error here means a dead page (CI's text-diff would miss it).
-if (/^\s*(export|import|default )/m.test(kernel)) { console.error('kernel still has module syntax after stripping — the page would not parse'); process.exit(1); }
+// The injected script must parse on its own — a syntax error here means a dead page the text-diff CI step would miss.
+// This guard is the EARLY stop; tools/check-page.mjs is the REAL stop (it loads and runs the page). If the kernel ever
+// grows a module form this misses, check-page fails the build, so nothing dead can ship.
+if (/^\s*(export|import|default )/m.test(kernel) || /^\s*\{[^}]*\bas\b[^}]*\}\s*;?\s*$/m.test(kernel)) {
+  console.error('kernel still has module syntax after stripping — the page would not parse'); process.exit(1);
+}
 
 const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const BEGIN = '// ⟦KERNEL-BEGIN⟧ generated from kernel.mjs by make-page.mjs — do not edit here';
