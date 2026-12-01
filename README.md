@@ -48,3 +48,17 @@ Pairs with [fall-remember](https://github.com/sjgant80-hub/fall-remember) (the d
 grows) and [self-audit](https://github.com/sjgant80-hub/self-audit) (the pre-ship gate on the agent's own work).
 
 MIT.
+
+## The wake review (added 1 Dec 2026)
+
+`dreamGate` keeps or reverts a whole night. `wakeReview` checks **each memory the night made** before it is kept:
+
+- **Truth**: it must not contradict a fact already held as known.
+- **Openness**: it must name at least one source at or above the credibility floor.
+- **Accountability**: if it was derived, every parent must trace back to committed knowledge. A ring of memories that rest only on each other never passes.
+
+A flagged memory is held **pending**. The machine never keeps it; only the owner releases or rejects it, with a reason (`ownerRuling`). These are plain rule checks, not a judgment of whether a memory is wise. Not yet wired into the nightly run.
+
+Tests: `node --test kernel.test.mjs wake.test.mjs` (21). Mutation gate on `kernel.mjs`: 70/70 killed.
+
+Design credit: Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026 (§3.3, the wake-state ethical review). This is our own small rule-checked version of that design.
