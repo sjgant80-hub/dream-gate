@@ -57,7 +57,7 @@ MIT.
 - **Openness**: it must name at least one source at or above the credibility floor.
 - **Accountability**: if it was derived, every parent must trace back to committed knowledge. A ring of memories that rest only on each other never passes.
 
-A flagged memory is held **pending**. The machine never keeps it; only the owner releases or rejects it, with a reason (`ownerRuling`). These are plain rule checks, not a judgment of whether a memory is wise. Not yet wired into the nightly run.
+A flagged memory is held **pending**. The machine never keeps it; only the owner releases or rejects it, with a reason (`ownerRuling`). These are plain rule checks, not a judgment of whether a memory is wise. Wired into the nightly run on 1 Dec 2026; no real night has run with it yet.
 
 Tests: `node --test kernel.test.mjs wake.test.mjs` (21). Mutation gate on `kernel.mjs`: 70/70 killed.
 
