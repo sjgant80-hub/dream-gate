@@ -205,4 +205,3 @@ export const dreamGate = _guard(_dreamGate);
 export const gateNight = _guard(_gateNight);
 export const wakeReview = _guard(_wakeReview);
 export const ownerRuling = _guard(_ownerRuling);
-export default { scoreProbes, dreamGate, gateNight, wakeReview, ownerRuling };

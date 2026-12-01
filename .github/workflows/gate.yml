@@ -22,3 +22,5 @@ jobs:
         run: |
           node make-page.mjs
           git diff --exit-code index.html
+      - name: the page actually RUNS — load the script, press every preset
+        run: node tools/check-page.mjs
