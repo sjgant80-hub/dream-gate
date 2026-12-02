@@ -16,6 +16,8 @@ dream-gate is a sovereign, MIT-licensed build by Simon Gant (UK) — it runs in 
 
 ## Credits
 
+Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026. Open Defensive Prior Art (Creative Commons).
+
 The dreaming-brain design — tiered memory that consolidates on a dream-cycle and wakes smarter — is the design of Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC, from his Nexus system. The build is the estate’s own.
 
 ## Citation
